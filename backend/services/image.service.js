@@ -8,7 +8,7 @@ export const processFinalImage = async (aiBuffer) => {
   // 1. Create a mask to remove the Magenta (#FF00FF)
   // We look for pixels that are high in Red and Blue, but low in Green
   const portrait = await sharp(aiBuffer)
-    .resize(1400, 2000, { fit: "cover" })
+    .resize(1480, 2080, { fit: "cover" })
     .toBuffer();
 
   // This creates a transparency mask based on the magenta color

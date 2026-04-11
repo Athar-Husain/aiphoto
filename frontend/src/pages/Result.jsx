@@ -5,11 +5,33 @@ export default function Result() {
   const { generatedUrl } = usePhoto();
   const navigate = useNavigate();
 
-  const download = () => {
-    const link = document.createElement("a");
-    link.href = generatedUrl;
-    link.download = `AI_Masterpiece_${Date.now()}.jpg`;
-    link.click();
+  // IMPROVED: Direct Blob Download Logic
+  const download = async () => {
+    if (!generatedUrl) return;
+
+    try {
+      // 1. Fetch the image as a blob to bypass CORS/New Tab issues
+      const response = await fetch(generatedUrl);
+      const blob = await response.blob();
+
+      // 2. Create a local object URL
+      const url = window.URL.createObjectURL(blob);
+
+      // 3. Trigger download
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `AI_Masterpiece_${Date.now()}.jpg`;
+      document.body.appendChild(link);
+      link.click();
+
+      // 4. Cleanup memory
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error("Download failed, opening in new tab:", error);
+      // Fallback: Open in new tab if fetch fails
+      window.open(generatedUrl, "_blank");
+    }
   };
 
   const print = () => {
@@ -23,7 +45,7 @@ export default function Result() {
         {/* Fine Art Frame Effect */}
         <div className="relative p-1 bg-gradient-to-b from-white/20 to-transparent rounded-[2rem] shadow-[0_0_80px_rgba(0,0,0,0.6)] print:shadow-none print:rounded-none">
           <div className="relative bg-neutral-900 rounded-[1.8rem] overflow-hidden border border-white/5 print:border-none print:rounded-none">
-            {/* The Image - 5x7 Aspect Ratio optimized for 1500x2100 */}
+            {/* The Image - 5x7 Aspect Ratio optimized */}
             <img
               src={generatedUrl}
               className="w-full h-auto max-h-[75vh] object-contain print:max-h-screen print:w-full"
@@ -71,6 +93,20 @@ export default function Result() {
             onClick={download}
             className="flex items-center gap-3 px-8 py-4 bg-neutral-900 text-white rounded-2xl font-bold uppercase text-xs tracking-widest border border-white/10 hover:bg-neutral-800 transition-all shadow-xl"
           >
+            {/* Added a download icon for better UX */}
+            <svg
+              className="w-4 h-4"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
+              />
+            </svg>
             Download
           </button>
 

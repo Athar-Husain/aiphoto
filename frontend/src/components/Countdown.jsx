@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 
 export default function Countdown({ onComplete }) {
-  const [count, setCount] = useState(5);
+  const [count, setCount] = useState(3);
 
   useEffect(() => {
     if (count === 0) {

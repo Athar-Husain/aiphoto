@@ -7,25 +7,30 @@ export default function Preview() {
   const { image, setGeneratedUrl, setLoading } = usePhoto();
   const navigate = useNavigate();
 
-  const makeBlob = (dataURL) => {
-    const parts = dataURL.split(";base64,");
-    const contentType = parts[0].split(":")[1];
-    const raw = window.atob(parts[1]);
-    const uInt8Array = new Uint8Array(raw.length);
-    for (let i = 0; i < raw.length; ++i) uInt8Array[i] = raw.charCodeAt(i);
-    return new Blob([uInt8Array], { type: contentType });
-  };
-
   const submit = async () => {
+    // Safety check
+    if (!image || !image.blob) {
+      console.error("No image available");
+      return navigate("/camera");
+    }
+
     try {
       setLoading(true);
       navigate("/processing");
-      const imageBlob = makeBlob(image);
+
       const formData = new FormData();
-      formData.append("image", imageBlob, "capture.jpg");
+      formData.append("image", image.blob, "capture.jpg");
 
       const res = await processImage(formData);
-      setGeneratedUrl(res.data.data.generatedImageUrl);
+
+      // Defensive optional chaining
+      const generatedUrl = res?.data?.data?.generatedImageUrl;
+
+      if (!generatedUrl) {
+        throw new Error("Invalid response from server");
+      }
+
+      setGeneratedUrl(generatedUrl);
       setLoading(false);
       navigate("/result");
     } catch (error) {
@@ -42,12 +47,13 @@ export default function Preview() {
         <div className="relative p-3 bg-white shadow-[0_20px_50px_rgba(0,0,0,0.5)] transform -rotate-1 hover:rotate-0 transition-transform duration-500">
           <div className="relative overflow-hidden aspect-[3/4]">
             <img
-              src={image}
+              src={image?.url}
               className="w-full h-full object-cover"
               alt="Capture Preview"
             />
             <div className="absolute inset-0 shadow-[inset_0_0_40px_rgba(0,0,0,0.2)]" />
           </div>
+
           <div className="h-12 flex items-center justify-center">
             <span className="text-neutral-400 font-medium text-xs tracking-[0.2em] uppercase">
               Draft Scan #001

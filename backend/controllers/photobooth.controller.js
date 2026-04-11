@@ -39,13 +39,25 @@ export const processPhoto = async (req, res) => {
     //   Output only subject with transpernet background the image.
     // `;
 
+    // Transform the subject into a classical oil portrait with precise facial likeness. Preserve identity while subtly enhancing facial features for a refined, more polished appearance. Apply refined textured brushstrokes with smooth blending. Use cinematic lighting with gentle highlights on the face and soft shadows for depth. Enhance skin tone, symmetry, and fine details. Maintain a centered, elegant composition. Hyper-realistic, museum-quality, ultra-detailed finish.
+
     // Inside photobooth.controller.js
-    const prompt = `
-  Convert the subject into a classical oil painting portrait.
+    const prompt = `Transform the subject into a classical oil portrait with precise facial likeness. Preserve identity exactly with no alteration to facial features. Keep the face smooth and clean with no visible brush strokes, while applying very subtle, minimal textured brushwork to the rest of the composition. Use cinematic lighting with slightly enhanced facial highlights and soft shadows for depth. Enhance outfit texture and fine details. Maintain a centered, elegant composition. Hyper-realistic, museum-quality, ultra-detailed finish.
   IMPORTANT: Replace the entire background with a solid, flat, plain #FF00FF (Magenta) color. 
   The subject must be perfectly cut out against this solid #FF00FF background.
-  Output only the subject on the solid color.
-`;
+  Output only the subject on the solid color.`;
+    //     const prompt = `
+    //   Convert the subject into a classical oil painting portrait with realistic facial accuracy. Preserve identity exactly. Apply soft textured brush strokes elegant. Use cinematic lighting, soft highlights on face, and subtle shadows for depth. Enhance outfit texture and details. Keep composition centered and elegant. Hyper-realistic painting style, museum-quality, ultra-detailed.
+    //   IMPORTANT: Replace the entire background with a solid, flat, plain #FF00FF (Magenta) color.
+    //   The subject must be perfectly cut out against this solid #FF00FF background.
+    //   Output only the subject on the solid color.
+    // `;
+    //     const prompt = `
+    //   Convert the subject into a classical oil painting portrait .
+    //   IMPORTANT: Replace the entire background with a solid, flat, plain #FF00FF (Magenta) color.
+    //   The subject must be perfectly cut out against this solid #FF00FF background.
+    //   Output only the subject on the solid color.
+    // `;
     // 3. AI processing
     const aiBuffer = await generateAvatarAI(imageBuffer, prompt);
 
